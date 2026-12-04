@@ -1,0 +1,16 @@
+{
+  "name": "orca-pro",
+  "version": "1.0.0",
+  "description": "ORÇA.PRO — Gerador Executivo de Orçamentos, Recibos A4 e Pix Instantâneo 100% Offline PWA",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:vendor": "esbuild node_modules/qrcode/lib/core/qrcode.js --bundle --format=esm --platform=browser --minify --outfile=app/vendor/qrcode.min.js && node -e \"const fs=require('fs'); fs.copyFileSync('node_modules/jspdf/dist/jspdf.umd.min.js','app/vendor/jspdf.umd.min.js')\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "jspdf": "^2.5.2",
+    "qrcode": "^1.5.4"
+  }
+}

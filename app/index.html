@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070B14">
+  <meta name="description" content="ORÇA.PRO — Gerador Executivo de Orçamentos, Recibos A4 Vetoriais e Pix Instantâneo BACEN. 100% Offline, Privado e Profissional.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ORÇA.PRO">
+  <title>ORÇA.PRO — Orçamentos Executivos, Recibos A4 &amp; Pix</title>
+
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <!-- Tipografia Premium (fallback limpo system-ui quando 100% offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+  <!-- jsPDF local 100% offline (zero CDN) -->
+  <script src="./vendor/jspdf.umd.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-emerald"></div>
+    <div class="ambient-glow ambient-glow-gold"></div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-top">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="9" fill="url(#orcaGrad)"/>
+              <path d="M9 11.5C9 9.567 10.567 8 12.5 8H19.5C21.433 8 23 9.567 23 11.5V20.5C23 22.433 21.433 24 19.5 24H12.5C10.567 24 9 22.433 9 20.5V11.5Z" stroke="#070B14" stroke-width="2.2"/>
+              <path d="M12.5 13H19.5M12.5 16.5H17.5M12.5 20H15.5" stroke="#070B14" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="22.5" cy="22.5" r="4.5" fill="#F59E0B" stroke="#070B14" stroke-width="1.6"/>
+              <defs>
+                <linearGradient id="orcaGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#34D399"/>
+                  <stop offset="1" stop-color="#059669"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ORÇA<span class="brand-dot">.PRO</span></div>
+            <div class="brand-sub">Fintech Studio A4</div>
+          </div>
+        </div>
+
+        <button type="button" class="license-pill" id="sidebarLicenseBtn" title="Gerenciar licença">
+          <span class="license-dot"></span>
+          <span id="sidebarLicenseText">MODO DEMO</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-full sidebar-new-btn" id="sidebarNewQuoteBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4v12M4 10h12" stroke-linecap="round"/></svg>
+          <span>Novo Orçamento</span>
+        </button>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item is-active" data-nav="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+            <span>Painel</span>
+            <span class="nav-badge" id="navCountDocs">0</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="editor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke-linecap="round"/></svg>
+            <span>Editor A4</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="catalog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linejoin="round"/></svg>
+            <span>Catálogo</span>
+            <span class="nav-badge" id="navCountCatalog">0</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="clients">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round"/></svg>
+            <span>Clientes</span>
+            <span class="nav-badge" id="navCountClients">0</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="company">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 13v.01M9 17v.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Empresa &amp; Pix</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-ghost btn-sm btn-full hidden" id="installPwaBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Instalar App no Dispositivo</span>
+        </button>
+
+        <div class="sidebar-utilities">
+          <button type="button" class="icon-pill-btn" id="themeToggleDesktop" title="Alternar tema Claro / Escuro">
+            <span class="theme-icon" aria-hidden="true">☀</span>
+            <span id="themeToggleLabel">Modo Claro</span>
+          </button>
+          <div class="offline-chip" title="Todos os dados ficam salvos no seu dispositivo, 100% privado e offline">
+            <span class="pulse-dot"></span>
+            <span>Offline OK</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- HEADER MOBILE -->
+    <header class="mobile-topbar">
+      <div class="mobile-brand">
+        <div class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="9" fill="#10B981"/>
+            <path d="M9.5 11.5C9.5 9.8 10.8 8.5 12.5 8.5H19.5C21.2 8.5 22.5 9.8 22.5 11.5V20.5C22.5 22.2 21.2 23.5 19.5 23.5H12.5C10.8 23.5 9.5 22.2 9.5 20.5V11.5Z" stroke="#070B14" stroke-width="2.2"/>
+            <path d="M12.5 13H19.5M12.5 16.5H17.5" stroke="#070B14" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="brand-name">ORÇA<span class="brand-dot">.PRO</span></span>
+      </div>
+      <div class="mobile-topbar-actions">
+        <button type="button" class="license-pill license-pill-sm" id="mobileLicenseBtn">
+          <span class="license-dot"></span>
+          <span id="mobileLicenseText">DEMO</span>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleMobile" aria-label="Alternar tema">☀</button>
+        <button type="button" class="btn btn-primary btn-xs" id="mobileNewQuoteBtn">+ Novo</button>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content" id="mainContent">
+
+      <!-- =========================================================
+           TELA 1: PAINEL (MEU CAIXA)
+      ========================================================= -->
+      <section class="view-section is-active" id="view-dashboard" aria-label="Painel Meu Caixa">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">VISÃO FINANCEIRA • 100% LOCAL</p>
+            <h1 class="page-title">Meu Caixa</h1>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="dashInstallHintBtn">
+              <span>Instalar no Celular</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="dashNewQuoteBtn">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4v12M4 10h12" stroke-linecap="round"/></svg>
+              <span>Novo Orçamento</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 CARDS KPI -->
+        <div class="kpi-grid">
+          <article class="glass-card kpi-card kpi-emerald">
+            <div class="kpi-head">
+              <span class="kpi-label">Faturado no Mês</span>
+              <span class="kpi-icon kpi-icon-emerald">R$</span>
+            </div>
+            <div class="kpi-value tabular" id="kpiMonthlyRevenue">R$ 0,00</div>
+            <div class="kpi-sub" id="kpiMonthlySub">Recibos e serviços pagos</div>
+          </article>
+
+          <article class="glass-card kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Em Aberto / Aguardando</span>
+              <span class="kpi-icon kpi-icon-amber">⏳</span>
+            </div>
+            <div class="kpi-value tabular" id="kpiOpenAmount">R$ 0,00</div>
+            <div class="kpi-sub" id="kpiOpenSub">Propostas em negociação</div>
+          </article>
+
+          <article class="glass-card kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Taxa de Fechamento</span>
+              <span class="kpi-icon kpi-icon-blue">%</span>
+            </div>
+            <div class="kpi-value tabular" id="kpiClosingRate">0%</div>
+            <div class="kpi-sub">Aprovados &amp; pagos sobre total</div>
+          </article>
+
+          <article class="glass-card kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Ticket Médio</span>
+              <span class="kpi-icon kpi-icon-gold">★</span>
+            </div>
+            <div class="kpi-value tabular" id="kpiAvgTicket">R$ 0,00</div>
+            <div class="kpi-sub">Média por fechamento</div>
+          </article>
+        </div>
+
+        <!-- MINI BARRA DE CONVERSÃO -->
+        <div class="glass-card conversion-card">
+          <div class="conversion-header">
+            <div>
+              <h2 class="section-subtitle">Funil de Conversão</h2>
+              <p class="muted-text">Distribuição atual entre orçamentos pendentes, aprovados e recibos pagos.</p>
+            </div>
+            <div class="conversion-legend" id="conversionLegend"></div>
+          </div>
+          <div class="conversion-bar-track" id="conversionBar" role="img" aria-label="Barra de conversão de orçamentos"></div>
+        </div>
+
+        <!-- BUSCA + FILTROS -->
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path d="M17 17l-3.5-3.5" stroke-linecap="round"/></svg>
+            <input type="search" id="docSearchInput" placeholder="Buscar por cliente, número (ORC-2026...) ou item..." autocomplete="off">
+          </div>
+          <div class="filter-pills" id="docFilterPills" role="tablist">
+            <button type="button" class="pill-btn is-active" data-filter="all">Todos <span class="pill-count" id="countAll">0</span></button>
+            <button type="button" class="pill-btn" data-filter="pendente">Pendentes <span class="pill-count" id="countPendente">0</span></button>
+            <button type="button" class="pill-btn" data-filter="aprovado">Aprovados <span class="pill-count" id="countAprovado">0</span></button>
+            <button type="button" class="pill-btn" data-filter="pago">Pagos <span class="pill-count" id="countPago">0</span></button>
+          </div>
+        </div>
+
+        <!-- LISTA DE DOCUMENTOS -->
+        <div class="doc-list" id="dashboardDocList"></div>
+      </section>
+
+      <!-- =========================================================
+           TELA 2: EDITOR A4 SPLIT-SCREEN AO VIVO
+      ========================================================= -->
+      <section class="view-section" id="view-editor" aria-label="Editor de Orçamento e Recibo">
+        <div class="editor-topbar">
+          <div class="editor-title-group">
+            <div class="segmented-control" id="docTypeToggle" role="group" aria-label="Tipo de documento">
+              <button type="button" class="seg-btn is-active" data-doc-type="orcamento">Orçamento</button>
+              <button type="button" class="seg-btn" data-doc-type="recibo">Recibo Pago</button>
+            </div>
+            <span class="mono-tag" id="editorNumberBadge">ORC-2026-001</span>
+          </div>
+
+          <!-- Alternador Mobile: Editar / Ver PDF -->
+          <div class="segmented-control mobile-editor-toggle" id="mobileEditorModeToggle">
+            <button type="button" class="seg-btn is-active" data-editor-pane="form">Editar</button>
+            <button type="button" class="seg-btn" data-editor-pane="preview">Ver PDF A4</button>
+          </div>
+
+          <div class="editor-actions-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSaveDoc">Salvar</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyPixEditor">Copiar Pix</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPrintA4">Imprimir</button>
+            <button type="button" class="btn btn-gold btn-sm" id="btnDownloadPdf">
+              <span>Baixar PDF A4</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSendWhatsApp">
+              <span>WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-split" id="editorSplit" data-mobile-pane="form">
+          <!-- COLUNA ESQUERDA: FORMULÁRIO -->
+          <div class="editor-form-pane">
+            <!-- Identificação & Tema Visual A4 -->
+            <div class="glass-card form-card">
+              <div class="card-heading">
+                <h3>1. Identificação &amp; Tema Executivo</h3>
+                <select id="edStatus" class="status-select" aria-label="Status do documento">
+                  <option value="pendente">Status: Pendente</option>
+                  <option value="aprovado">Status: Aprovado</option>
+                  <option value="pago">Status: Pago / Quitado</option>
+                </select>
+              </div>
+
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Número do Documento</span>
+                  <input type="text" id="edNumber" class="mono-input" maxlength="30" placeholder="ORC-2026-001">
+                </label>
+                <label class="field">
+                  <span>Data de Emissão</span>
+                  <input type="date" id="edDate">
+                </label>
+              </div>
+
+              <div class="field-group-label">Estilo Visual do PDF A4</div>
+              <div class="theme-picker" id="pdfThemePicker">
+                <button type="button" class="theme-option is-active" data-pdf-theme="obsidian">
+                  <span class="theme-swatches"><i style="background:#0B1120"></i><i style="background:#D97706"></i><i style="background:#10B981"></i></span>
+                  <strong>Obsidian Executive</strong>
+                  <small>Grafite + Ouro</small>
+                </button>
+                <button type="button" class="theme-option" data-pdf-theme="swiss">
+                  <span class="theme-swatches"><i style="background:#FFFFFF;border:1px solid #CBD5E1"></i><i style="background:#0F172A"></i><i style="background:#10B981"></i></span>
+                  <strong>Swiss Clean</strong>
+                  <small>Minimalismo Suíço</small>
+                </button>
+                <button type="button" class="theme-option" data-pdf-theme="emerald">
+                  <span class="theme-swatches"><i style="background:#064E3B"></i><i style="background:#10B981"></i><i style="background:#F59E0B"></i></span>
+                  <strong>Emerald Corp</strong>
+                  <small>Esmeralda Luxo</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dados do Cliente -->
+            <div class="glass-card form-card">
+              <div class="card-heading">
+                <h3>2. Dados do Cliente</h3>
+                <div class="inline-actions">
+                  <select id="edClientQuickPick" class="compact-select" aria-label="Escolher cliente salvo">
+                    <option value="">Selecionar cliente salvo...</option>
+                  </select>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnSaveClientFromEditor" title="Salvar cliente no CRM">+ CRM</button>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Nome / Razão Social *</span>
+                  <input type="text" id="edClientName" maxlength="120" placeholder="Ex.: Clínica Sorriso Pleno Ltda">
+                </label>
+                <label class="field">
+                  <span>WhatsApp do Cliente</span>
+                  <input type="tel" id="edClientPhone" maxlength="30" placeholder="(11) 99999-9999">
+                </label>
+                <label class="field">
+                  <span>CPF / CNPJ</span>
+                  <input type="text" id="edClientDoc" maxlength="30" placeholder="000.000.000-00">
+                </label>
+                <label class="field">
+                  <span>Endereço / Local do Serviço</span>
+                  <input type="text" id="edClientAddress" maxlength="220" placeholder="Rua, número, bairro, cidade">
+                </label>
+              </div>
+            </div>
+
+            <!-- Itens & Serviços -->
+            <div class="glass-card form-card">
+              <div class="card-heading">
+                <h3>3. Itens &amp; Serviços</h3>
+                <button type="button" class="btn btn-primary btn-xs" id="btnAddItemRow">+ Adicionar Item</button>
+              </div>
+
+              <div class="catalog-quick-bar">
+                <select id="edCatalogQuickPick" aria-label="Inserir serviço do catálogo">
+                  <option value="">Inserir 1-clique do seu Catálogo...</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnInsertCatalogItem">Inserir</button>
+              </div>
+
+              <div class="items-editor-list" id="edItemsList"></div>
+            </div>
+
+            <!-- Desconto, Sinal & Pix Automático -->
+            <div class="glass-card form-card">
+              <div class="card-heading">
+                <h3>4. Valores, Sinal &amp; Pix BACEN</h3>
+                <span class="live-total-pill tabular" id="edLiveTotalPill">R$ 0,00</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <span>Desconto</span>
+                  <div class="input-with-toggle">
+                    <input type="number" id="edDiscountValue" min="0" step="0.01" placeholder="0,00">
+                    <div class="mini-seg" id="edDiscountTypeToggle">
+                      <button type="button" class="is-active" data-disc-type="fixed">R$</button>
+                      <button type="button" data-disc-type="percent">%</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span>Sinal / Entrada (%)</span>
+                  <div class="deposit-row">
+                    <input type="number" id="edDepositPercent" min="0" max="100" step="1" placeholder="0">
+                    <div class="quick-chips">
+                      <button type="button" class="chip-btn" data-deposit="0">0%</button>
+                      <button type="button" class="chip-btn" data-deposit="30">30%</button>
+                      <button type="button" class="chip-btn" data-deposit="40">40%</button>
+                      <button type="button" class="chip-btn" data-deposit="50">50%</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pix-box-config">
+                <label class="switch-row">
+                  <input type="checkbox" id="edIncludePix" checked>
+                  <span class="switch-track"></span>
+                  <span>
+                    <strong>Incluir QR Code Pix Oficial + Copia e Cola</strong>
+                    <small id="edPixStatusHint">Gerado automaticamente com sua chave Pix cadastrada.</small>
+                  </span>
+                </label>
+
+                <div class="pix-target-row" id="edPixTargetRow">
+                  <span class="muted-text">Valor embutido no QR Code Pix:</span>
+                  <div class="mini-seg" id="edPixTargetToggle">
+                    <button type="button" class="is-active" data-pix-target="total">Total</button>
+                    <button type="button" data-pix-target="deposit">Sinal</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Condições Comerciais -->
+            <div class="glass-card form-card">
+              <div class="card-heading">
+                <h3>5. Condições Comerciais</h3>
+              </div>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Validade</span>
+                  <input type="text" id="edValidity" maxlength="60" placeholder="10 dias corridos">
+                </label>
+                <label class="field">
+                  <span>Prazo de Execução</span>
+                  <input type="text" id="edDelivery" maxlength="80" placeholder="3 dias úteis">
+                </label>
+                <label class="field">
+                  <span>Garantia</span>
+                  <input type="text" id="edWarranty" maxlength="140" placeholder="12 meses">
+                </label>
+              </div>
+              <label class="field">
+                <span>Observações / Cláusulas</span>
+                <textarea id="edNotes" rows="3" maxlength="1200" placeholder="Detalhes de pagamento, materiais inclusos ou condições especiais..."></textarea>
+              </label>
+            </div>
+
+            <!-- Assinatura Digital -->
+            <div class="glass-card form-card">
+              <div class="card-heading">
+                <h3>6. Assinatura Digital do Prestador</h3>
+                <button type="button" class="btn btn-ghost btn-xs" id="btnClearSignature">Limpar</button>
+              </div>
+              <p class="muted-text mb-8">Desenhe com o dedo (celular) ou mouse. Ela aparece instantaneamente no PDF A4.</p>
+              <div class="signature-pad-wrap">
+                <canvas id="signatureCanvas" width="560" height="160" aria-label="Área para desenhar assinatura digital"></canvas>
+                <span class="signature-placeholder" id="signaturePlaceholder">Assine aqui</span>
+              </div>
+            </div>
+
+            <!-- Ações no rodapé mobile/form -->
+            <div class="form-bottom-cta">
+              <button type="button" class="btn btn-secondary" id="btnSaveDocBottom">Salvar Documento</button>
+              <button type="button" class="btn btn-gold" id="btnDownloadPdfBottom">Baixar PDF A4</button>
+              <button type="button" class="btn btn-primary" id="btnSendWhatsAppBottom">Enviar no WhatsApp</button>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA: PREVIEW A4 AO VIVO -->
+          <div class="editor-preview-pane">
+            <div class="preview-sticky-header">
+              <span class="preview-live-badge"><span class="pulse-dot"></span> Preview A4 ao vivo</span>
+              <span class="muted-text" id="previewThemeName">Obsidian Executive</span>
+            </div>
+            <div class="a4-stage">
+              <div class="a4-paper" id="liveA4Preview" data-a4-theme="obsidian"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TELA 3: CATÁLOGO DE SERVIÇOS & PEÇAS
+      ========================================================= -->
+      <section class="view-section" id="view-catalog" aria-label="Catálogo de Serviços e Materiais">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">TABELA DE PREÇOS RÁPIDA</p>
+            <h1 class="page-title">Catálogo de Serviços</h1>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnOpenNewCatalog">+ Novo Serviço / Peça</button>
+        </div>
+
+        <div class="catalog-layout">
+          <div class="glass-card form-card" id="catalogFormCard">
+            <div class="card-heading">
+              <h3 id="catalogFormTitle">Cadastrar Item no Catálogo</h3>
+              <button type="button" class="btn btn-ghost btn-xs hidden" id="btnCancelCatalogEdit">Cancelar</button>
+            </div>
+            <form id="catalogForm" class="stack-form">
+              <input type="hidden" id="catId">
+              <label class="field">
+                <span>Nome do Serviço ou Produto *</span>
+                <input type="text" id="catName" required maxlength="140" placeholder="Ex.: Instalação Split Inverter 12.000 BTUs">
+              </label>
+              <label class="field">
+                <span>Descrição Técnica (opcional)</span>
+                <textarea id="catDesc" rows="2" maxlength="260" placeholder="O que está incluso neste serviço..."></textarea>
+              </label>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Categoria</span>
+                  <input type="text" id="catCategory" maxlength="60" placeholder="Serviços">
+                </label>
+                <label class="field">
+                  <span>Unidade</span>
+                  <select id="catUnit">
+                    <option value="serv">serv</option>
+                    <option value="un">un</option>
+                    <option value="h">h</option>
+                    <option value="m²">m²</option>
+                    <option value="m">m</option>
+                    <option value="dia">dia</option>
+                    <option value="kg">kg</option>
+                    <option value="kit">kit</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Preço Unitário (R$) *</span>
+                  <input type="number" id="catPrice" required min="0" step="0.01" placeholder="0,00">
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full" id="catSubmitBtn">Salvar no Catálogo</button>
+            </form>
+          </div>
+
+          <div class="catalog-list-col">
+            <div class="search-box mb-12">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path d="M17 17l-3.5-3.5" stroke-linecap="round"/></svg>
+              <input type="search" id="catalogSearchInput" placeholder="Filtrar catálogo por nome ou categoria...">
+            </div>
+            <div class="cards-stack" id="catalogList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TELA 4: CLIENTES (MINI-CRM)
+      ========================================================= -->
+      <section class="view-section" id="view-clients" aria-label="Clientes Mini-CRM">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">CARTEIRA DE CLIENTES • MINI-CRM</p>
+            <h1 class="page-title">Meus Clientes</h1>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnFocusNewClient">+ Novo Cliente</button>
+        </div>
+
+        <div class="catalog-layout">
+          <div class="glass-card form-card">
+            <div class="card-heading">
+              <h3 id="clientFormTitle">Cadastrar Cliente</h3>
+              <button type="button" class="btn btn-ghost btn-xs hidden" id="btnCancelClientEdit">Cancelar</button>
+            </div>
+            <form id="clientForm" class="stack-form">
+              <input type="hidden" id="cliId">
+              <label class="field">
+                <span>Nome Completo / Empresa *</span>
+                <input type="text" id="cliName" required maxlength="120" placeholder="Ex.: Ricardo Almeida Arquitetura">
+              </label>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>WhatsApp</span>
+                  <input type="tel" id="cliPhone" maxlength="30" placeholder="(11) 99999-9999">
+                </label>
+                <label class="field">
+                  <span>CPF / CNPJ</span>
+                  <input type="text" id="cliDoc" maxlength="30" placeholder="000.000.000-00">
+                </label>
+              </div>
+              <label class="field">
+                <span>Endereço</span>
+                <input type="text" id="cliAddress" maxlength="220" placeholder="Rua, número, bairro, cidade/UF">
+              </label>
+              <label class="field">
+                <span>Anotações Internas (não vão para o PDF)</span>
+                <textarea id="cliNotes" rows="2" maxlength="400" placeholder="Preferências de horário, indicação, detalhes da obra..."></textarea>
+              </label>
+              <button type="submit" class="btn btn-primary btn-full" id="cliSubmitBtn">Salvar Cliente</button>
+            </form>
+          </div>
+
+          <div class="catalog-list-col">
+            <div class="search-box mb-12">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path d="M17 17l-3.5-3.5" stroke-linecap="round"/></svg>
+              <input type="search" id="clientSearchInput" placeholder="Buscar cliente por nome, telefone ou CPF/CNPJ...">
+            </div>
+            <div class="cards-stack" id="clientsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TELA 5: EMPRESA & PIX + BACKUP + LICENÇA VIP
+      ========================================================= -->
+      <section class="view-section" id="view-company" aria-label="Configurações da Empresa e Pix">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">IDENTIDADE PROFISSIONAL &amp; RECEBIMENTO</p>
+            <h1 class="page-title">Empresa &amp; Pix</h1>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSaveCompanyTop">Salvar Configurações</button>
+        </div>
+
+        <div class="company-grid">
+          <!-- Identidade & Logo -->
+          <div class="glass-card form-card">
+            <div class="card-heading">
+              <h3>Marca &amp; Dados Fiscais</h3>
+            </div>
+
+            <div class="logo-uploader">
+              <div class="logo-preview-box" id="companyLogoPreview">
+                <span class="logo-empty-text">LOGO</span>
+              </div>
+              <div class="logo-uploader-actions">
+                <strong>Logotipo da sua Empresa</strong>
+                <p class="muted-text">PNG, JPG ou WebP. Redimensionado automaticamente para máxima nitidez e leveza offline.</p>
+                <div class="inline-actions mt-8">
+                  <label class="btn btn-secondary btn-sm file-btn">
+                    <span>Enviar Logo</span>
+                    <input type="file" id="companyLogoInput" accept="image/png,image/jpeg,image/webp" hidden>
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveLogo">Remover</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2 mt-16">
+              <label class="field">
+                <span>Nome Fantasia / Seu Nome *</span>
+                <input type="text" id="compName" maxlength="120" placeholder="Ex.: Vértice Engenharia">
+              </label>
+              <label class="field">
+                <span>Especialidade / Slogan</span>
+                <input type="text" id="compSpecialty" maxlength="120" placeholder="Ex.: Climatização & Elétrica Premium">
+              </label>
+              <label class="field">
+                <span>CPF ou CNPJ</span>
+                <input type="text" id="compDoc" maxlength="30" placeholder="00.000.000/0001-00">
+              </label>
+              <label class="field">
+                <span>WhatsApp Comercial</span>
+                <input type="tel" id="compPhone" maxlength="30" placeholder="(11) 98765-4321">
+              </label>
+              <label class="field">
+                <span>Cidade (usada no Pix BACEN) *</span>
+                <input type="text" id="compCity" maxlength="60" placeholder="São Paulo">
+              </label>
+              <label class="field">
+                <span>UF</span>
+                <input type="text" id="compState" maxlength="2" placeholder="SP">
+              </label>
+            </div>
+          </div>
+
+          <!-- Configuração Oficial da Chave Pix -->
+          <div class="glass-card form-card">
+            <div class="card-heading">
+              <h3>Chave Pix Oficial (EMV BACEN)</h3>
+              <span class="pix-validation-badge" id="compPixValidationBadge">Validando...</span>
+            </div>
+            <p class="muted-text mb-12">Todos os seus orçamentos gerarão automaticamente um QR Code Pix escaneável por qualquer banco do Brasil (Nubank, Itaú, Bradesco, BB, Inter, Mercado Pago).</p>
+
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Tipo da Chave</span>
+                <select id="compPixType">
+                  <option value="auto">Detecção Automática</option>
+                  <option value="cpf">CPF</option>
+                  <option value="cnpj">CNPJ</option>
+                  <option value="phone">Celular (+55)</option>
+                  <option value="email">E-mail</option>
+                  <option value="evp">Chave Aleatória (UUID)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Sua Chave Pix</span>
+                <input type="text" id="compPixKey" maxlength="90" placeholder="email@empresa.com ou CPF/CNPJ/Celular">
+              </label>
+            </div>
+
+            <div class="pix-live-tester" id="compPixPreviewBox"></div>
+          </div>
+
+          <!-- Textos Padrão -->
+          <div class="glass-card form-card">
+            <div class="card-heading">
+              <h3>Padrões para Novos Orçamentos</h3>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Validade Padrão</span>
+                <input type="text" id="compDefValidity" maxlength="60">
+              </label>
+              <label class="field">
+                <span>Prazo Padrão</span>
+                <input type="text" id="compDefDelivery" maxlength="80">
+              </label>
+            </div>
+            <label class="field mt-12">
+              <span>Garantia Padrão</span>
+              <input type="text" id="compDefWarranty" maxlength="140">
+            </label>
+            <label class="field mt-12">
+              <span>Observações Padrão</span>
+              <textarea id="compDefNotes" rows="3" maxlength="1000"></textarea>
+            </label>
+          </div>
+
+          <!-- Licença VIP & Backup Seguro -->
+          <div class="glass-card form-card">
+            <div class="card-heading">
+              <h3>Licença VIP &amp; Backup Local</h3>
+            </div>
+
+            <div class="vip-status-panel" id="companyVipStatusPanel"></div>
+
+            <div class="divider-line"></div>
+
+            <h4 class="mini-heading">Portabilidade &amp; Segurança dos Dados</h4>
+            <p class="muted-text mb-12">Seus documentos ficam salvos apenas no seu navegador. Exporte um backup <code>.json</code> sempre que trocar de celular ou computador.</p>
+            <div class="backup-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportBackup">Exportar Backup (.json)</button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                <span>Importar Backup (.json)</span>
+                <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetDemoData">Restaurar Exemplos</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV MOBILE (ESTILO iOS/ANDROID) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação inferior">
+      <button type="button" class="bnav-item is-active" data-nav="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>Painel</span>
+      </button>
+      <button type="button" class="bnav-item" data-nav="editor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke-linecap="round"/></svg>
+        <span>Editor</span>
+      </button>
+      <button type="button" class="bnav-item" data-nav="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linejoin="round"/></svg>
+        <span>Catálogo</span>
+      </button>
+      <button type="button" class="bnav-item" data-nav="clients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Clientes</span>
+      </button>
+      <button type="button" class="bnav-item" data-nav="company">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Empresa</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- PILL FLUTUANTE MODO DEMONSTRAÇÃO -->
+  <div class="demo-floating-bar hidden" id="demoFloatingBar">
+    <span class="demo-bar-text"><strong>Modo Demonstração:</strong> teste todas as funções gratuitamente.</span>
+    <div class="demo-bar-actions">
+      <button type="button" class="btn btn-ghost btn-xs" id="btnOpenVipFromBar">Tenho Código VIP</button>
+      <a class="btn btn-gold btn-xs" id="btnBuyKiwifyBar" href="../index.html#oferta">Remover Marca d'Água (Vitalício)</a>
+    </div>
+  </div>
+
+  <!-- MODAL DE ATIVAÇÃO VIP KIWIFY -->
+  <div class="modal-backdrop hidden" id="vipModal" role="dialog" aria-modal="true" aria-labelledby="vipModalTitle">
+    <div class="modal-card glass-card">
+      <button type="button" class="modal-close" id="vipModalClose" aria-label="Fechar">✕</button>
+      <div class="modal-badge">ACESSO VITALÍCIO • SEM MENSALIDADE</div>
+      <h2 id="vipModalTitle">Desbloqueie o ORÇA.PRO Completo</h2>
+      <p class="muted-text">Gere PDFs A4 executivos 100% com a sua marca (zero marca d'água), QR Code Pix BACEN automático e envio instantâneo no WhatsApp — para sempre, 100% offline.</p>
+
+      <form id="vipActivationForm" class="vip-form">
+        <label class="field">
+          <span>Código de Ativação Kiwify</span>
+          <input type="text" id="vipCodeInput" class="mono-input" placeholder="Ex.: ORCAPRO-XXXX-XXX" autocomplete="off" autocapitalize="characters">
+        </label>
+        <p class="form-error hidden" id="vipCodeError"></p>
+        <button type="submit" class="btn btn-gold btn-full">Ativar Licença Vitalícia</button>
+      </form>
+
+      <div class="modal-divider"><span>ou</span></div>
+
+      <div class="modal-secondary-actions">
+        <button type="button" class="btn btn-secondary btn-full" id="btnContinueDemo">Explorar Modo Demonstração (100% Funcional)</button>
+        <a class="btn btn-ghost btn-full" id="btnModalKiwifyLink" href="../index.html#oferta">Ainda não tenho código — Ver Oferta Vitalícia</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE INSTRUÇÃO DE INSTALAÇÃO PWA (iOS / Android / Desktop) -->
+  <div class="modal-backdrop hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card glass-card">
+      <button type="button" class="modal-close" id="installModalClose" aria-label="Fechar">✕</button>
+      <div class="modal-badge">APP INSTALÁVEL • 100% OFFLINE</div>
+      <h2 id="installModalTitle">Instale o ORÇA.PRO na Tela Inicial</h2>
+      <p class="muted-text">Use como um aplicativo nativo no seu celular, sem ocupar espaço e funcionando mesmo sem internet na casa do cliente.</p>
+      <div class="install-steps-list">
+        <div class="install-step">
+          <strong>Android (Chrome):</strong>
+          <span>Toque no menu <b>⋮</b> no canto superior direito e escolha <b>"Instalar aplicativo"</b> ou <b>"Adicionar à tela inicial"</b>.</span>
+        </div>
+        <div class="install-step">
+          <strong>iPhone / iPad (Safari):</strong>
+          <span>Toque no botão <b>Compartilhar (↑)</b> na barra inferior e toque em <b>"Adicionar à Tela de Início"</b>.</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-full mt-16 hidden" id="btnTriggerNativeInstall">Instalar Agora (1 Clique)</button>
+      <button type="button" class="btn btn-secondary btn-full mt-8" id="btnCloseInstallModal">Entendi</button>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>

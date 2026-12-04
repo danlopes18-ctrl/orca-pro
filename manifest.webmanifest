@@ -1,0 +1,35 @@
+{
+  "name": "ORÇA.PRO — Orçamentos, Recibos A4 & Pix",
+  "short_name": "ORÇA.PRO",
+  "description": "Gerador executivo de orçamentos, recibos A4 vetoriais e QR Code Pix oficial BACEN. 100% offline e sem mensalidade.",
+  "lang": "pt-BR",
+  "start_url": "./app/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Abrir Painel ORÇA.PRO",
+      "short_name": "Meu Caixa",
+      "url": "./app/index.html",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
